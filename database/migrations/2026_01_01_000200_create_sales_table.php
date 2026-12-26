@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('sales', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agent_id')->constrained()->cascadeOnDelete();
+            // Money is stored in minor units (cents/fils) to avoid float rounding.
+            $table->unsignedBigInteger('amount');
+            $table->dateTime('sold_at');
+            $table->timestamps();
+
+            // The invoice query filters by agent and date range.
+            $table->index(['agent_id', 'sold_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('sales');
+    }
+};
